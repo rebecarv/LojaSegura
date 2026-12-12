@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loja segura</title>
+<meta name="claude:search" content="Aplicativo de checklist de segurança digital para um pequeno comércio de donuts. A pessoa marca os cuidados já feitos com WhatsApp, Instagram, Pix, celular, senhas e dados de clientes, vê a nota num donut que vai ganhando cobertura de chocolate, compara antes e depois e treina com o quiz Golpe ou não. Visual rosa e chocolate, pensado para celular.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1c110e);--ink:light-dark(#3a2119,#fbeef1);--soft:light-dark(#7a5a4e,#d9bfb6);--pink:#d23a6c;--pinkdk:light-dark(#b52c5b,#ff86ad);--choc:light-dark(#4a2a1f,#2e1b15);--line:light-dark(#f0dde3,#3d2620);--card:light-dark(#fff3f7,#27170f);--sun:#ffc93c;--ok:light-dark(#137565,#5fd3bf)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,system-ui,sans-serif;font-weight:600;line-height:1.05;margin:0}
+button,input{font:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1140px;margin:0 auto}
+.lead{color:var(--soft);max-width:42em;margin:.5em 0 1.2em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--pink);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(16px,4vw,48px);align-items:center}
+.hero h1{font-size:clamp(36px,6vw,52px)}
+.hero p{margin:.6em 0 0;max-width:32em;font-size:17px}
+.shop{display:flex;gap:10px;align-items:center;margin-top:18px;flex-wrap:wrap}
+.shop label{font-weight:800}
+.shop input{flex:1 1 200px;min-height:44px;border:0;border-radius:12px;padding:0 14px;font-size:16px;color:#3a2119;background:#fff}
+.chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.chip{background:rgba(255,255,255,.17);border-radius:14px;padding:10px 16px;min-width:130px}
+.chip b{display:block;font-family:Fredoka,sans-serif;font-size:30px;line-height:1.1}
+.chip span{font-size:14px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.btn{min-height:44px;border-radius:999px;border:2px solid #fff;padding:0 18px;font-weight:800;background:#fff;color:#b52c5b}
+.btn.ghost{background:transparent;color:#fff}
+.ask{margin-top:12px;font-weight:700}
+.donut{width:100%;max-width:340px;justify-self:center;aspect-ratio:1;display:block}
+@media(max-width:640px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.donut{max-width:230px;order:-1}}
+</style>
+<header class="band hero">
+<div class="wrap">
+<div>
+<h1>Loja segura</h1>
+<p>Checklist de segurança digital para quem vende donuts pelo WhatsApp e pelo Instagram e recebe por Pix. Marque o que já está feito e veja a cobertura do donut crescer.</p>
+<div class="shop"><label for="shopName">Loja</label><input id="shopName" placeholder="Nome da loja" autocomplete="off"></div>
+<div class="chips">
+<div class="chip"><b id="vBefore">–</b><span id="lBefore">Antes: ainda não salvo</span></div>
+<div class="chip"><b id="vNow"></b><span>Agora</span></div>
+</div>
+<div class="acts">
+<button class="btn" id="saveBefore" type="button">Salvar nota "antes"</button>
+<button class="btn ghost" id="resetAll" type="button">Recomeçar</button>
+</div>
+<div class="ask" id="resetAsk" hidden>Apagar todas as marcações e a nota "antes"?
+<div class="acts"><button class="btn" id="resetYes" type="button">Sim, apagar</button><button class="btn ghost" id="resetNo" type="button">Cancelar</button></div>
+</div>
+</div>
+<svg class="donut" id="donut" viewBox="0 0 200 200" role="img" aria-label="Nota de segurança"></svg>
+</div>
+</header>
+
+<style>
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:6px;overflow-x:auto;padding:8px max(5vw,16px)}
+.tab{min-height:44px;border:0;border-radius:999px;padding:0 18px;background:transparent;color:var(--ink);font-weight:800;white-space:nowrap;flex:none}
+.tab[aria-selected=true]{background:var(--ink);color:var(--bg)}
+</style>
+<nav class="tabs" aria-label="Seções">
+<button class="tab" type="button" data-t="checklist">Checklist</button>
+<button class="tab" type="button" data-t="quiz">Golpe ou não?</button>
+<button class="tab" type="button" data-t="resumo">Resumo</button>
+</nav>
+
+<style>
+.cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:18px}
+.cat{background:var(--card);border-radius:20px;padding:18px 18px 8px}
+.ch{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px}
+.ch h3{font-size:22px}
+.cn{font-weight:800;color:var(--pinkdk);white-space:nowrap}
+.item{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.item input{width:26px;height:26px;margin:2px 0 0;accent-color:var(--ok);cursor:pointer}
+.item label{display:block;cursor:pointer}
+.item label b{display:block;font-weight:800}
+.item label span{display:block;color:var(--soft);font-size:15px}
+.item input:checked+div label b{color:var(--ok)}
+details{margin-top:4px}
+summary{cursor:pointer;font-weight:800;color:var(--pinkdk);min-height:36px;display:inline-flex;align-items:center}
+ol{margin:.2em 0 .4em;padding-left:1.3em}
+li{margin:.2em 0}
+</style>
+<section class="band" id="pChecklist">
+<div class="wrap">
+<h2>O que proteger</h2>
+<p class="lead">Faça junto com a dona da loja, no celular dela. Primeiro marque só o que já estava feito e toque em Salvar nota "antes". Depois façam juntos os itens que faltam, abrindo "Como fazer" em cada um.</p>
+<div class="cats" id="cats"></div>
+</div>
+</section>
+
+<style>
+.qs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.q{background:var(--card);border-radius:20px;padding:18px}
+.q>p{margin:0 0 12px;font-size:17px}
+.qa{display:flex;gap:8px;flex-wrap:wrap}
+.qb{min-height:44px;border-radius:999px;border:2px solid var(--ink);background:transparent;color:var(--ink);padding:0 16px;font-weight:800}
+.qb.on{background:var(--ink);color:var(--bg)}
+.q .fb{margin:12px 0 0;font-size:15px}
+.fb.ok b{color:var(--ok)}.fb.no b{color:var(--pinkdk)}
+.big{font-family:Fredoka,sans-serif;font-size:26px;margin:20px 0 0}
+</style>
+<section class="band" id="pQuiz" hidden>
+<div class="wrap">
+<h2>Golpe ou não?</h2>
+<p class="lead">Situações que acontecem com quem vende pelo celular. Leia cada uma e escolha. Serve para treinar quem atende os pedidos.</p>
+<div class="qs" id="quiz"></div>
+<p class="big" id="qScore"></p>
+</div>
+</section>
+
+<style>
+.bar{display:grid;grid-template-columns:72px minmax(0,1fr) 60px;gap:12px;align-items:center;margin:12px 0}
+.bl{font-weight:800}
+.bt{height:24px;border-radius:999px;background:var(--line);overflow:hidden}
+.bt i{display:block;height:100%;border-radius:999px}
+.bar b{font-family:Fredoka,sans-serif;font-size:22px;text-align:right}
+.res h3{font-size:22px;margin-top:26px}
+#todo{columns:2 280px;padding-left:1.2em}
+.copy{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:24px}
+.btn2{min-height:44px;border-radius:999px;border:0;background:var(--pink);color:#fff;font-weight:800;padding:0 22px}
+pre{background:var(--card);border-radius:16px;padding:16px;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;margin-top:12px}
+</style>
+<section class="band res" id="pResumo" hidden>
+<div class="wrap">
+<h2>Resumo para o relatório</h2>
+<p class="lead">A nota antes e depois, o que foi feito e o que ainda falta. Copie e use no relatório e no retorno para a loja.</p>
+<div id="bars"></div>
+<h3>Ainda falta</h3>
+<ul id="todo"></ul>
+<div class="copy"><button class="btn2" id="copyBtn" type="button">Copiar resumo</button><span id="copied" aria-live="polite"></span></div>
+<pre id="sumText"></pre>
+</div>
+</section>
+
+<style>
+.foot{background:var(--choc);color:#f6e6ea;font-size:15px}
+.foot a{color:#ffc93c}
+.foot p{margin:0;max-width:52em}
+</style>
+<footer class="band foot">
+<div class="wrap"><p>Dicas baseadas na Cartilha de Segurança para Internet do CERT.br (<a href="https://cartilha.cert.br/">cartilha.cert.br</a>) e na LGPD (Lei 13.709/2018). Os nomes dos menus podem mudar um pouco conforme o celular e a versão do app. As marcações ficam salvas só neste aparelho.</p></div>
+</footer>
+
+<script>
+{
+const C=[
+{id:'wa',name:'WhatsApp dos pedidos',items:[
+{id:'wa1',t:'Confirmação em duas etapas ativada',w:'Impede que alguém clone o WhatsApp da loja, mesmo tendo o código do SMS.',s:['Abra o WhatsApp e toque em Configurações.','Conta → Confirmação em duas etapas → Ativar.','Crie um PIN de 6 dígitos que só a dona saiba e cadastre um e-mail de recuperação.']},
+{id:'wa2',t:'Ninguém passa o código de 6 dígitos',w:'Golpe mais comum: alguém se passa por cliente, empresa ou parente e pede o código que chegou por SMS.',s:['Combine a regra: esse código nunca é passado para ninguém.','Se alguém pedir, é golpe. Bloqueie e denuncie o contato.']},
+{id:'wa3',t:'Aparelhos conectados conferidos',w:'Um WhatsApp Web esquecido aberto deixa outra pessoa ler e mandar mensagens.',s:['Configurações → Dispositivos conectados.','Toque em cada aparelho que não reconhece e escolha Desconectar.']},
+{id:'wa4',t:'Backup das conversas ligado',w:'Se o celular quebrar ou for roubado, os pedidos e contatos não se perdem.',s:['Configurações → Conversas → Backup de conversas.','Escolha a conta Google (Android) ou o iCloud (iPhone) e a frequência diária ou semanal.']}
+]},
+{id:'ig',name:'Instagram da loja',items:[
+{id:'ig1',t:'Autenticação de dois fatores ativada',w:'Mesmo que descubram a senha, não conseguem entrar sem o segundo código.',s:['Perfil → menu → Central de Contas.','Senha e segurança → Autenticação de dois fatores.','Escolha app autenticador ou SMS e siga os passos.']},
+{id:'ig2',t:'E-mail e telefone de recuperação atualizados',w:'São o caminho para recuperar a conta se ela for invadida.',s:['Central de Contas → Dados pessoais.','Confira se o e-mail e o telefone são os atuais da dona da loja.']},
+{id:'ig3',t:'Sabe reconhecer aviso falso do "Instagram"',w:'Mensagens de "sua conta será desativada" ou "direitos autorais" com link costumam ser golpe para roubar a senha.',s:['Nunca entre pelo link da mensagem.','Para conferir, abra o próprio app: avisos verdadeiros aparecem lá dentro.']}
+]},
+{id:'px',name:'Pix e pagamentos',items:[
+{id:'px1',t:'Só entrega depois de ver o Pix no extrato',w:'Print de comprovante é fácil de falsificar. O que vale é o dinheiro no app do banco.',s:['Quando o cliente disser que pagou, abra o app do banco.','Confira valor e nome no extrato antes de liberar o pedido.']},
+{id:'px2',t:'Devolução só pelo botão do banco',w:'No golpe do "Pix errado", a pessoa pede a devolução para outra chave e depois contesta o Pix original.',s:['Se cair um Pix que não é de venda, não faça um Pix novo.','Use a opção Devolver dentro do próprio Pix recebido, no app do banco.']},
+{id:'px3',t:'Chave Pix da loja não expõe o CPF',w:'Divulgar CPF ou telefone pessoal facilita golpes com os dados da dona.',s:['No app do banco, crie uma chave aleatória ou de e-mail.','Use essa chave no Instagram e nas mensagens de pagamento.']},
+{id:'px4',t:'Limite do Pix ajustado',w:'Se o celular for roubado desbloqueado, um limite baixo, principalmente à noite, reduz o prejuízo.',s:['No app do banco, abra a área de limites do Pix (cada banco chama de um jeito).','Deixe o limite noturno só do tamanho que a loja realmente usa.']}
+]},
+{id:'ce',name:'Celular da loja',items:[
+{id:'ce1',t:'Bloqueio de tela com senha ou digital',w:'Sem bloqueio, quem pegar o celular tem acesso ao WhatsApp, ao banco e aos clientes.',s:['Configurações → Segurança (ou Tela de bloqueio).','Ative PIN de 6 dígitos ou senha, e a digital ou o rosto.']},
+{id:'ce2',t:'Sistema e apps atualizados',w:'As atualizações corrigem falhas que os golpistas usam.',s:['Android: Configurações → Sistema → Atualização. iPhone: Ajustes → Geral → Atualização de Software.','Na loja de apps, ative a atualização automática.']},
+{id:'ce3',t:'Localizar e apagar à distância ativado',w:'Permite achar o celular ou apagar os dados se ele for perdido ou roubado.',s:['Android: ative Encontre Meu Dispositivo nas configurações do Google.','iPhone: Ajustes → seu nome → Buscar → Buscar iPhone.']},
+{id:'ce4',t:'Nenhuma senha em foto ou bloco de notas',w:'Senha anotada no celular é a primeira coisa que um ladrão procura.',s:['Apague fotos e notas com senhas.','Use o gerenciador de senhas do próprio celular (Google ou iCloud).']}
+]},
+{id:'se',name:'Senhas e e-mail',items:[
+{id:'se1',t:'Senhas diferentes para banco, e-mail e Instagram',w:'Se uma vazar, as outras contas continuam protegidas.',s:['Troque primeiro a senha do e-mail, depois as outras.','Use frases longas, por exemplo três palavras e um número.']},
+{id:'se2',t:'Verificação em duas etapas no e-mail',w:'O e-mail recupera todas as outras contas, então precisa ser o mais protegido.',s:['Gmail: abra myaccount.google.com → Segurança.','Ative a Verificação em duas etapas e siga os passos.']}
+]},
+{id:'cl',name:'Dados dos clientes',items:[
+{id:'cl1',t:'Guarda só o necessário',w:'A LGPD pede usar só os dados que servem para o pedido: nome, telefone e endereço de entrega.',s:['Revise a lista de clientes.','Apague o que não é usado, como CPF ou contatos muito antigos.']},
+{id:'cl2',t:'Promoções por lista de transmissão, não por grupo',w:'Num grupo, todo mundo vê o telefone de todo mundo.',s:['No WhatsApp, crie uma Lista de transmissão para as promoções.','Mande só para quem aceitou receber.']},
+{id:'cl3',t:'Lista de clientes protegida',w:'Caderno solto ou planilha aberta podem ser vistos ou perdidos.',s:['Guarde a lista num app ou planilha protegidos por senha.','Não repasse a lista para outras pessoas ou empresas.']}
+]}
+];
+const Q=[
+{s:'Um cliente manda o print de um Pix de R$ 85 e pede para o pedido sair agora.',g:true,e:'Pode ser comprovante falso. Antes de entregar, confira no extrato do app do banco.'},
+{s:'Chega a mensagem: "Sou do suporte do WhatsApp, te mandei um código por SMS, me passa para verificar sua conta."',g:true,e:'O WhatsApp não pede esse código. Quem tem o código consegue clonar a conta.'},
+{s:'Cai um Pix de R$ 200 e a pessoa diz que errou, pedindo para devolver para outra chave.',g:true,e:'Devolva só pelo botão Devolver no app do banco, para a conta de origem. Nunca faça um Pix novo.'},
+{s:'Alguém liga dizendo ser do banco e pede para você instalar um aplicativo para "proteger sua conta".',g:true,e:'Desligue e ligue você mesma para o número oficial que está no cartão ou no app do banco.'},
+{s:'Uma cliente pergunta pelo Instagram se você entrega no bairro dela e qual é o sabor do dia.',g:false,e:'Conversa normal de venda. Só fique atenta se depois vier um link ou um pedido de código.'},
+{s:'Chega um e-mail "do Instagram" dizendo que sua conta violou direitos autorais e será apagada em 24 horas se você não clicar no link.',g:true,e:'Pressa e link são sinais de golpe. Avisos verdadeiros aparecem dentro do próprio app.'},
+{s:'Você abre sozinha o app do seu banco e vê o Pix do cliente no extrato.',g:false,e:'Esse é o jeito certo de confirmar um pagamento.'}
+];
+const K='lojaSegura.v1';
+let st={done:{},before:null,shop:'',quiz:{}};
+try{const r=localStorage.getItem(K);if(r)st=Object.assign(st,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
+const $=id=>document.getElementById(id);
+const all=C.flatMap(c=>c.items);
+const N=all.length;
+const count=()=>all.filter(i=>st.done[i.id]).length;
+const today=()=>new Date().toLocaleDateString('pt-BR');
+const pct=n=>Math.round(n/N*100);
+
+$('cats').innerHTML=C.map(c=>`<article class="cat"><div class="ch"><h3>${c.name}</h3><span class="cn" id="n-${c.id}"></span></div>${c.items.map(i=>`<div class="item"><input type="checkbox" id="i-${i.id}" data-id="${i.id}"><div><label for="i-${i.id}"><b>${i.t}</b><span>${i.w}</span></label><details><summary>Como fazer</summary><ol>${i.s.map(x=>`<li>${x}</li>`).join('')}</ol></details></div></div>`).join('')}</article>`).join('');
+
+const SPR=['#ffc93c','#ffffff','#7fd3f7','#ff9ec0','#9be38f'];
+function donut(){
+const n=count(),f=n/N,R=57,L=2*Math.PI*R;
+let sp='';
+for(let k=0;k<26;k++){const a=k/26;if(a>f-0.02)continue;const ang=a*2*Math.PI-Math.PI/2+0.1,r=k%2?47:67,x=100+r*Math.cos(ang),y=96+r*Math.sin(ang);sp+=`<rect x="${(x-4).toFixed(1)}" y="${(y-1.6).toFixed(1)}" width="8" height="3.2" rx="1.6" fill="${SPR[k%5]}" transform="rotate(${(k*47)%180} ${x.toFixed(1)} ${y.toFixed(1)})"/>`}
+$('donut').innerHTML=`<ellipse cx="100" cy="188" rx="64" ry="8" fill="rgba(0,0,0,.2)"/><circle cx="100" cy="101" r="57" fill="none" stroke="#a86a3a" stroke-width="54"/><circle cx="100" cy="96" r="57" fill="none" stroke="#eab57d" stroke-width="54"/>${f?`<circle cx="100" cy="96" r="57" fill="none" stroke="#5a2e1e" stroke-width="42" stroke-linecap="round" stroke-dasharray="${(f*L).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 100 96)"/>`:''}${sp}<path d="M29.9 55.5 A81 81 0 0 1 72.3 19.9" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="3" stroke-linecap="round"/><text x="100" y="103" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="20" fill="#fff">${pct(n)}%</text>`;
+$('donut').setAttribute('aria-label',`Nota de segurança: ${n} de ${N} itens`);
+}
+
+function quiz(){
+$('quiz').innerHTML=Q.map((q,k)=>{const a=st.quiz[k],ans=a!==undefined,ok=ans&&a===q.g;return `<div class="q"><p>${q.s}</p><div class="qa"><button type="button" class="qb${ans&&a===true?' on':''}" data-k="${k}" data-v="1">É golpe</button><button type="button" class="qb${ans&&a===false?' on':''}" data-k="${k}" data-v="0">Pode confiar</button></div>${ans?`<p class="fb ${ok?'ok':'no'}"><b>${ok?'Acertou.':'Não foi dessa vez.'}</b> ${q.g?'É golpe.':'Pode confiar.'} ${q.e}</p>`:''}</div>`}).join('');
+const qa=Object.keys(st.quiz).length,qc=Q.filter((q,k)=>st.quiz[k]===q.g).length;
+$('qScore').textContent=qa?`${qc} de ${qa} acertos, de ${Q.length} situações`:'';
+}
+
+function resumo(){
+const n=count(),b=st.before;
+const rows=[b?{l:'Antes',n:b.n,c:'var(--soft)'}:null,{l:b?'Depois':'Agora',n,c:'var(--pink)'}].filter(Boolean);
+$('bars').innerHTML=rows.map(r=>`<div class="bar"><span class="bl">${r.l}</span><div class="bt"><i style="width:${pct(r.n)}%;background:${r.c}"></i></div><b>${r.n}/${N}</b></div>`).join('');
+const done=all.filter(i=>st.done[i.id]),pend=all.filter(i=>!st.done[i.id]);
+$('todo').innerHTML=pend.length?pend.map(i=>`<li>${i.t}</li>`).join(''):'<li>Nada. Todos os itens estão feitos.</li>';
+const qa=Object.keys(st.quiz).length,qc=Q.filter((q,k)=>st.quiz[k]===q.g).length;
+const L=[`Checklist de segurança digital: ${st.shop||'loja de donuts'}`,`Data: ${today()}`,b?`Nota antes (${b.d}): ${b.n} de ${N} itens (${pct(b.n)}%)`:'Nota antes: não registrada',`Nota ${b?'depois':'atual'}: ${n} de ${N} itens (${pct(n)}%)`,'','Itens feitos:',...(done.length?done.map(i=>'- '+i.t):['- nenhum']),'','Ainda falta:',...(pend.length?pend.map(i=>'- '+i.t):['- nada']),'',qa?`Quiz "Golpe ou não?": ${qc} acertos em ${qa} situações respondidas`:'Quiz "Golpe ou não?": não respondido'];
+$('sumText').textContent=L.join('\n');
+}
+
+function upd(){
+const n=count();
+$('vNow').textContent=`${n}/${N}`;
+if(st.before){$('vBefore').textContent=`${st.before.n}/${st.before.N||N}`;$('lBefore').textContent='Antes, em '+st.before.d;$('saveBefore').textContent='Refazer nota "antes"'}
+else{$('vBefore').textContent='–';$('lBefore').textContent='Antes: ainda não salvo';$('saveBefore').textContent='Salvar nota "antes"'}
+C.forEach(c=>{$('n-'+c.id).textContent=`${c.items.filter(i=>st.done[i.id]).length} de ${c.items.length}`});
+donut();resumo();save();
+}
+
+const P={checklist:'pChecklist',quiz:'pQuiz',resumo:'pResumo'};
+function show(){
+const t=P[location.hash.slice(1)]?location.hash.slice(1):'checklist';
+Object.keys(P).forEach(k=>{$(P[k]).hidden=k!==t;document.querySelector(`.tab[data-t="${k}"]`).setAttribute('aria-selected',String(k===t))});
+}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{location.hash=b.dataset.t;show()}));
+window.addEventListener('hashchange',show);
+
+$('cats').addEventListener('change',e=>{const id=e.target.dataset.id;if(!id)return;if(e.target.checked)st.done[id]=1;else delete st.done[id];upd()});
+$('quiz').addEventListener('click',e=>{const b=e.target.closest('.qb');if(!b)return;st.quiz[b.dataset.k]=b.dataset.v==='1';quiz();resumo();save()});
+$('shopName').value=st.shop||'';
+$('shopName').addEventListener('input',e=>{st.shop=e.target.value.trim();resumo();save()});
+$('saveBefore').addEventListener('click',()=>{st.before={n:count(),N,d:today()};upd()});
+$('resetAll').addEventListener('click',()=>{$('resetAsk').hidden=false});
+$('resetNo').addEventListener('click',()=>{$('resetAsk').hidden=true});
+$('resetYes').addEventListener('click',()=>{st={done:{},before:null,shop:st.shop,quiz:{}};all.forEach(i=>{$('i-'+i.id).checked=false});$('resetAsk').hidden=true;quiz();upd()});
+$('copyBtn').addEventListener('click',()=>{const t=$('sumText').textContent;const ok=()=>{$('copied').textContent='Copiado.'};const no=()=>{const r=document.createRange();r.selectNodeContents($('sumText'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('copied').textContent='Texto selecionado: copie com o menu do celular.'};try{navigator.clipboard.writeText(t).then(ok,no)}catch(e){no()}});
+
+all.forEach(i=>{$('i-'+i.id).checked=!!st.done[i.id]});
+quiz();upd();show();
+}
+</script>
+</body>
+</html>
